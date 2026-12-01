@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task List</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>All Tasks</h1>
+  <a href="index.html">⬅ Back to Form</a>
+
+  <h2 style="text-align:center;">Active Tasks</h2>
+  <div class="table-wrapper">
+    <table id="task-list">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Created</th>
+          <th>Due</th>
+          <th>Priority</th>
+          <th>Responsible</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="task-table-body"></tbody>
+    </table>
+  </div>
+
+  <h2 style="text-align:center;">Completed Tasks</h2>
+  <div class="table-wrapper">
+    <table id="completed-task-list">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Created</th>
+          <th>Due</th>
+          <th>Priority</th>
+          <th>Responsible</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="completed-task-table-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const priorities = [
+      { id: 1, name: "Not Important" },
+      { id: 2, name: "Somewhat Important" },
+      { id: 3, name: "Important" },
+      { id: 4, name: "Very Important" }
+    ];
+    const statuses = [
+      { id: 1, name: "Waiting" },
+      { id: 2, name: "In Progress" },
+      { id: 3, name: "Completed" },
+      { id: 4, name: "Deleted" }
+    ];
+    const responsibles = [
+      { id: 1, name: "Self" },
+      { id: 2, name: "Team" },
+      { id: 3, name: "Unassigned" }
+    ];
+
+    const tbodyActive = document.getElementById("task-table-body");
+    const tbodyCompleted = document.getElementById("completed-task-table-body");
+
+    function getLabel(list, id) {
+      const item = list.find(x => x.id === id);
+      return item ? item.name : "-";
+    }
+
+    function createStatusButtons(task) {
+      return statuses.map(status => {
+        const isActive = status.id === task.idStatus;
+        const isDeletedActive = isActive && status.id === 4;
+
+        return `
+          <button
+            type="button"
+            onclick="updateStatus(${task.idTask}, ${status.id})"
+            class="status-btn ${isActive ? 'active' : ''} ${isDeletedActive ? 'deleted' : ''}"
+            ${isActive ? 'disabled' : ''}>
+            ${status.name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderTasks() {
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      tbodyActive.innerHTML = "";
+      tbodyCompleted.innerHTML = "";
+
+      tasks.forEach(task => {
+        const rowHTML = `
+          <tr>
+            <td data-label="ID">${task.idTask}</td>
+            <td data-label="Title">${task.taskName}</td>
+            <td data-label="Description">${task.taskDescription}</td>
+            <td data-label="Created">${task.taskCreatedDate}</td>
+            <td data-label="Due">${task.taskDesiredCompletionDate}</td>
+            <td data-label="Priority">${getLabel(priorities, task.idPriority)}</td>
+            <td data-label="Responsible">${getLabel(responsibles, task.idResponsible)}</td>
+            <td data-label="Status">${createStatusButtons(task)}</td>
+          </tr>
+        `;
+
+        if (task.idStatus === 3 || task.idStatus === 4) {
+          tbodyCompleted.insertAdjacentHTML("beforeend", rowHTML);
+        } else {
+          tbodyActive.insertAdjacentHTML("beforeend", rowHTML);
+        }
+      });
+    }
+
+    function updateStatus(taskId, newStatusId) {
+      let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      const task = tasks.find(t => t.idTask === taskId);
+      if (!task) return;
+      task.idStatus = newStatusId;
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      renderTasks();
+    }
+
+    window.updateStatus = updateStatus;
+    renderTasks();
+  </script>
+</body>
+</html>

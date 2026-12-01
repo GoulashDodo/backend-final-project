@@ -1,0 +1,339 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #f0e6d2;
+    padding: 1rem;
+
+    background-color: #111417;
+    background-image:
+      linear-gradient(rgba(255,140,0,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,140,0,0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+h1 {
+    text-align: center;
+    color: #f0e6d2;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+a {
+    display: inline-block;
+    text-align: center;
+    margin: 0 auto 2rem;
+    text-decoration: none;
+    color: #ff8c00;
+    font-weight: bold;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+}
+
+a:hover {
+    color: #ffb347;
+    text-decoration: underline;
+}
+
+form {
+    background-color: #1c2024;
+    border-radius: 10px;
+    max-width: 600px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    border: 1px solid #33393f;
+}
+
+/* every form element except radio, so it won't break the layout*/
+form input:not([type="radio"]),
+form select,
+form textarea,
+form button {
+    display: block;
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 2px solid #3b4147;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: border-color 0.2s, background-color 0.2s;
+    background: #14181b;
+    color: #f0e6d2;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+    border-color: #ff8c00;
+    outline: none;
+    background: #181d21;
+}
+
+fieldset {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 2px solid #ff8c00;
+    border-radius: 8px;
+}
+
+legend {
+    color: #ffb347;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 0 0.4rem;
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+}
+
+.radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.radio-group input[type="radio"] {
+    width: 1.3rem;
+    height: 1.3rem;
+    accent-color: #ff8c00;
+}
+
+/* submit */
+form button[type="submit"] {
+    background-color: #ff8c00;
+    color: #111417;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.05s;
+    font-family: Consolas, "Courier New", monospace;
+    letter-spacing: 0.08em;
+}
+
+form button[type="submit"]:hover {
+    background-color: #ffb347;
+    transform: translateY(-1px);
+}
+
+form button[type="submit"]:active {
+    transform: translateY(0);
+}
+
+#json-output {
+    background: #15191d;
+    border-radius: 6px;
+    padding: 10px;
+    margin: 20px auto;
+    max-width: 600px;
+    font-family: Consolas, "Courier New", monospace;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    border: 1px solid #33393f;
+    color: #cbd3cf;
+}
+
+/* Two tables: active and completed */
+#task-list,
+#completed-task-list {
+    max-width: 800px;
+    margin: 20px auto;
+    border-collapse: collapse;
+    width: 100%;
+    background: #1a1f23;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 18px rgba(0,0,0,0.8);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+#task-list th,
+#task-list td,
+#completed-task-list th,
+#completed-task-list td {
+    border: 1px solid #2c3238;
+    padding: 10px;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+#task-list th,
+#completed-task-list th {
+    background: #ff8c00;
+    color: #111417;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+#task-list tr:nth-child(even),
+#completed-task-list tr:nth-child(even) {
+    background: #171b1f;
+}
+
+#task-list tr:nth-child(odd),
+#completed-task-list tr:nth-child(odd) {
+    background: #13171a;
+}
+
+#task-list tr:hover,
+#completed-task-list tr:hover {
+    background: #22282e;
+}
+
+footer {
+    text-align: center;
+    color: #8d9699;
+    font-size: 0.9rem;
+    margin-top: 2rem;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.table-wrapper {
+    max-width: 100%;
+    margin: 0 auto 20px;
+}
+
+/* status buttons */
+
+.status-btn {
+    display: inline-block;
+    width: 110px;
+    padding: 0.35rem 0.7rem;
+    margin: 2px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: 1px solid #3b4147;
+    background: #22262b;
+    color: #f0e6d2;
+    font-weight: normal;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
+    text-align: center;
+}
+
+.status-btn:hover {
+    background: #2b3137;
+    border-color: #ff8c00;
+    transform: translateY(-1px);
+}
+
+.status-btn.active {
+    background: #ff8c00;
+    color: #111417;
+    border-color: #ff8c00;
+    cursor: default;
+    transform: none;
+}
+
+.status-btn[disabled] {
+    opacity: 0.9;
+    transform: none;
+}
+
+.status-btn.deleted {
+    background: #d94141;
+    border-color: #d94141;
+    color: #fff;
+}
+
+.status-btn.deleted:hover {
+    background: #f14b4b;
+    border-color: #f14b4b;
+}
+
+/* FOR MOBILE */
+
+@media (max-width: 640px) {
+    form {
+        padding: 1rem;
+    }
+
+    .radio-group {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 1.2rem;
+    }
+
+    a {
+        font-size: 0.8rem;
+    }
+
+    .table-wrapper table {
+        min-width: 0;
+        width: 100%;
+    }
+
+    table,
+    thead,
+    tbody,
+    th,
+    td,
+    tr {
+        display: block;
+    }
+
+    thead tr {
+        display: none;
+    }
+
+    #task-list,
+    #completed-task-list {
+        box-shadow: none;
+        background: transparent;
+    }
+
+    #task-list tr,
+    #completed-task-list tr {
+        background: #1a1f23;
+        margin-bottom: 1rem;
+        border: 1px solid #2c3238;
+        border-radius: 8px;
+        padding: 0.5rem;
+    }
+
+    #task-list td,
+    #completed-task-list td {
+        border: none;
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 4px;
+        font-size: 0.8rem;
+    }
+
+    #task-list td::before,
+    #completed-task-list td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        color: #ff8c00;
+        flex-basis: 45%;
+        margin-right: 0.5rem;
+        text-align: left;
+    }
+
+    .status-btn {
+        width: auto;
+        margin-left: 0.5rem;
+    }
+}

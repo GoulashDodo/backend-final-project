@@ -1,0 +1,75 @@
+This file contains two more extra queries, not included in report
+
+Query 1: Show tasks assigned to a specific user
+
+Purpose:
+This query shows all tasks assigned to the user with user_id = 1.
+
+SELECT 
+  TASK.task_title,
+  TASK.task_desc,
+  TASK.task_begin_date,
+  TASK.task_finish_date
+FROM TASK
+JOIN TASK_USER ON TASK.task_id = TASK_USER.task_id
+WHERE TASK_USER.user_id = 1;
+
+
+Query 2: Count tasks by status
+
+Purpose:
+This query shows how many tasks exist for each status.
+
+SELECT 
+  STATUS.status_name,
+  COUNT(TASK.task_id) AS total_tasks
+FROM STATUS
+LEFT JOIN TASK ON STATUS.status_id = TASK.status_id
+GROUP BY STATUS.status_name;
+
+
+Query 3: Show unfinished overdue tasks
+
+Purpose:
+This query lists tasks whose planned finish date is earlier than the current date and whose status is not Completed.
+
+SELECT 
+  TASK.task_id,
+  TASK.task_title,
+  TASK.task_finish_date,
+  STATUS.status_name
+FROM TASK
+JOIN STATUS ON TASK.status_id = STATUS.status_id
+WHERE TASK.task_finish_date < CURDATE()
+AND STATUS.status_name != 'Completed';
+
+
+Query 4: Show tasks with priority, difficulty, and status
+
+Purpose:
+This query gives a general overview of each task with its classification data.
+
+SELECT
+  TASK.task_id,
+  TASK.task_title,
+  PRIORITY.priority_name,
+  DIFFICULTY.difficulty_name,
+  STATUS.status_name
+FROM TASK
+JOIN PRIORITY ON TASK.priority_id = PRIORITY.priority_id
+JOIN DIFFICULTY ON TASK.difficulty_id = DIFFICULTY.difficulty_id
+JOIN STATUS ON TASK.status_id = STATUS.status_id;
+
+
+Query 5: Show tags attached to each task
+
+Purpose:
+This query shows which tags are linked to each task.
+
+SELECT
+  TASK.task_title,
+  TAG.tag_name
+FROM TASK
+JOIN TASK_TAG ON TASK.task_id = TASK_TAG.task_id
+JOIN TAG ON TASK_TAG.tag_id = TAG.tag_id
+ORDER BY TASK.task_title;

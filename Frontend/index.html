@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Task</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    const priorities = [
+      { id: 1, name: "Not Important" },
+      { id: 2, name: "Somewhat Important" },
+      { id: 3, name: "Important" },
+      { id: 4, name: "Very Important" }
+    ];
+    const statuses = [
+      { id: 1, name: "Waiting" },
+      { id: 2, name: "In Progress" },
+      { id: 3, name: "Completed" },
+      { id: 4, name: "Deleted" }
+    ];
+    const responsibles = [
+      { id: 1, name: "Self" },
+      { id: 2, name: "Team" },
+      { id: 3, name: "Unassigned" }
+    ];
+  </script>
+</head>
+
+<body>
+  <h1>Create New Task</h1>
+
+  <form id="task-form">
+    <fieldset>
+      <legend>Task Info</legend>
+
+      <label>Title:</label>
+      <input id="task-title" type="text" required>
+
+      <label>Description:</label>
+      <textarea id="task-description"></textarea>
+
+      <label>Date:</label>
+      <input id="task-desired-completion-date" type="date" required>
+    </fieldset>
+
+    <fieldset>
+      <legend>Details</legend>
+
+      <label>Priority:</label>
+      <select id="task-priority" required></select>
+
+      <label>Status:</label>
+      <select id="task-status" required></select>
+
+      <label>Difficulty:</label>
+      <div>
+        <label><input type="radio" name="task-difficulty" value="1" required> Easy</label>
+        <label><input type="radio" name="task-difficulty" value="2"> Normal</label>
+        <label><input type="radio" name="task-difficulty" value="3"> Hard</label>
+      </div>
+
+      <label>Responsible:</label>
+      <select id="task-responsible" required></select>
+    </fieldset>
+
+    <button type="submit">Save Task</button>
+  </form>
+
+  <a href="tasks.html">➡ Go to Task List</a>
+
+  <script>
+    // заполнение select'ов
+    function populateSelect(id, data) {
+      const select = document.getElementById(id);
+      data.forEach(item => {
+        select.insertAdjacentHTML("beforeend", `<option value="${item.id}">${item.name}</option>`);
+      });
+    }
+
+    populateSelect("task-priority", priorities);
+    populateSelect("task-status", statuses);
+    populateSelect("task-responsible", responsibles);
+
+    // сохранение задач
+    document.getElementById("task-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const difficulty = document.querySelector('input[name="task-difficulty"]:checked');
+      const today = new Date();
+
+      const formData = {
+        idTask: Date.now(),
+        taskName: document.getElementById("task-title").value,
+        taskDescription: document.getElementById("task-description").value,
+        taskCreatedDate: today.toISOString().split("T")[0],
+        taskDesiredCompletionDate: document.getElementById("task-desired-completion-date").value,
+        idPriority: parseInt(document.getElementById("task-priority").value),
+        idStatus: parseInt(document.getElementById("task-status").value),
+        idDifficulty: parseInt(difficulty.value),
+        idResponsible: parseInt(document.getElementById("task-responsible").value)
+      };
+
+      const tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+      tasks.push(formData);
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+
+      alert("Task saved");
+      this.reset();
+    });
+  </script>
+</body>
+</html>
