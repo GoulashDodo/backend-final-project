@@ -31,4 +31,3 @@ PHP 8.2, sessions, PDO MySQL, MySQL or MariaDB, Apache via XAMPP, semantic HTML5
 - public/ will contain pages, actions and CSS, JavaScript and image assets.
 - sql/ contains schema, seed, report and verification scripts.
 
-Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md). Development conventions are in [AGENTS.md](AGENTS.md).
