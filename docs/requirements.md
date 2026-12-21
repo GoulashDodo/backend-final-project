@@ -26,12 +26,8 @@ Deletion, status updates and CSV downloads are actions. They do not count as ext
 - PHP or SQL computes statistics. Charts, tables and exports must agree for the same filters. Include tasks with no tags and count each task once in overall totals.
 - Use responsive semantic HTML, visible focus, readable labels and empty states. Follow the visual and technical constraints in [AGENTS.md](../AGENTS.md).
 
-## Decisions before schema implementation
+## Approved database rules
 
-Recommended starting points, subject to approval in Milestone 1.
+Follow the [database design](database_design.md). Each task requires one category and a planned start. Tags, description and due date are optional. No assignments or authentication are included. Archive is reversible. Permanent deletion removes dependent records.
 
-- Retire assignment tables for single-user use. Allow one optional category and multiple tags per task.
-- Keep the SQL classification labels and three priority levels. Decide whether any legacy data needs migration.
-- Allow optional descriptions and due dates. Distinguish creation, deadline and actual completion. Confirm whether a planned start is needed and select a timezone for Today.
-- Keep archive reversible and independent of status. Exclude archived tasks from normal views. Decide whether confirmed deletion permanently removes history and subtasks or retains recoverable records.
-- Confirm how to restrict access on Alwaysdata. Anyone able to reach an unrestricted deployment could change data without signing in.
+Confirm the application timezone and hosting access restrictions before deployment.

@@ -2,7 +2,7 @@
 
 UFAZ Backend Web Programming final project. The goal is to combine the earlier browser-based Task Manager and relational database coursework into a single-user application without authentication.
 
-**Milestone 0 is complete.** This repository contains the original coursework, analysis and an empty application structure. There is no PHP entry page or new schema to run yet.
+**Milestone 1 is complete.** The database is ready for local development. PHP pages are planned for Milestone 2.
 
 ## Planned stack
 
@@ -22,13 +22,13 @@ PHP 8.2, sessions, PDO MySQL, MySQL or MariaDB, Apache via XAMPP, semantic HTML5
 
 3. Start Apache and MySQL from the XAMPP Control Panel. The client version check alone does not confirm a running server. To test a connection, run `& 'C:\xampp\mysql\bin\mysql.exe' -u root -p -e 'SELECT VERSION()'` with the appropriate local administrator account.
 4. For future development, configure a local Apache virtual host with its DocumentRoot and matching Directory set to the absolute path of public/. Restrict access to localhost and disable directory listing. Restart Apache after configuration. The empty root has no homepage yet.
-5. Wait for the new scripts in sql/ before creating the application database. The files in Database/ belong to earlier submissions. Keep future local settings in app/config/local.php and use a dedicated database account.
+5. Follow the [database import guide](docs/database_design.md) for a fresh installation. Keep local credentials in app/config/local.php.
 
 ## Repository guide
 
 - Frontend/ and Database/ preserve the original submissions.
 - app/ separates private configuration, classes, shared includes and templates.
 - public/ will contain pages, actions and CSS, JavaScript and image assets.
-- sql/ is reserved for future schema, seed and query scripts.
+- sql/ contains schema, seed, report and verification scripts.
 
 Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md). Development conventions are in [AGENTS.md](AGENTS.md).
