@@ -1,0 +1,21 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+/app/config/local.php
+/app/config/*.local.php
+
+# Local output and database backups
+*.log
+*.sql.gz
+/backups/
+/exports/
+/tmp/
+
+# Editor and OS metadata
+/.idea/
+/.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
