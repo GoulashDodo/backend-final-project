@@ -1,34 +1,36 @@
 # Task Manager
 
-UFAZ Backend Web Programming final project. The goal is to combine the earlier browser-based Task Manager and relational database coursework into a single-user application without authentication.
+UFAZ Backend Web Programming final project. Milestone 2 delivers three read-only pages for a single user. The dashboard shows non-archived totals, upcoming deadlines and recent tasks. The task list supports category and status filters. Details include tags, subtasks and status history.
 
-**Milestone 1 is complete.** The database is ready for local development. PHP pages are planned for Milestone 2.
+## Run locally on Windows
 
-## Planned stack
-
-PHP 8.2, sessions, PDO MySQL, MySQL or MariaDB, Apache via XAMPP, semantic HTML5, vanilla CSS with Flexbox and Grid, and Chart.js for presentation. PHP and SQL will handle application logic. Alwaysdata is the eventual deployment target.
-
-## Local development on Windows
-
-1. Keep the checkout outside the default Apache web root. If needed, manually install XAMPP with PHP 8.2, Apache and MariaDB. No package manager is required for this milestone.
-2. Verify the local binaries and PDO driver in PowerShell. Adjust the installation root if needed.
+1. Keep the checkout outside htdocs. Start MySQL in the XAMPP Control Panel. The PHP development server works independently of Apache.
+2. From PowerShell in the repository root, verify PHP 8.2 and PDO MySQL.
 
    ```powershell
-   & 'C:\xampp\php\php.exe' -v
-   & 'C:\xampp\php\php.exe' -m | Select-String 'pdo_mysql'
-   & 'C:\xampp\mysql\bin\mysql.exe' --version
-   & 'C:\xampp\apache\bin\httpd.exe' -v
+   C:\xampp\php\php.exe -v
+   C:\xampp\php\php.exe -m | Select-String pdo_mysql
    ```
 
-3. Start Apache and MySQL from the XAMPP Control Panel. The client version check alone does not confirm a running server. To test a connection, run `& 'C:\xampp\mysql\bin\mysql.exe' -u root -p -e 'SELECT VERSION()'` with the appropriate local administrator account.
-4. For future development, configure a local Apache virtual host with its DocumentRoot and matching Directory set to the absolute path of public/. Restrict access to localhost and disable directory listing. Restart Apache after configuration. The empty root has no homepage yet.
-5. Follow the [database import guide](docs/database_design.md) for a fresh installation. Keep local credentials in app/config/local.php.
+3. Reuse the populated backend_task_manager_dev database. Only for a new installation with an empty database, follow the [import guide](docs/database_design.md).
+4. If app/config/database.php is absent, copy app/config/database.example.php to that path and supply the local connection settings. Keep database.php private and untracked.
+5. Start the server from the repository root.
 
-## Repository guide
+   ```powershell
+   C:\xampp\php\php.exe -S 127.0.0.1:8000 -t public
+   ```
 
-- Frontend/ and Database/ preserve the original submissions.
-- app/ separates private configuration, classes, shared includes and templates.
-- public/ will contain pages, actions and CSS, JavaScript and image assets.
-- sql/ contains schema, seed, report and verification scripts.
+6. Open the [dashboard](http://127.0.0.1:8000/), [task list](http://127.0.0.1:8000/tasks.php) or [sample details](http://127.0.0.1:8000/task.php?id=1). Stop a foreground server with Ctrl+C.
 
-Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md). Development conventions are in [AGENTS.md](AGENTS.md).
+Use public/ as the only document root. The built-in server stores sessions under ignored tmp/sessions/ and needs write access there. Other PHP hosts use their configured session storage. The application uses Asia/Baku and sets the database session offset at connection time. If a request fails, inspect the PHP error log and check the local configuration.
+
+## Architecture
+
+- app/config/ holds connection settings. app/includes/bootstrap.php starts the session and shares one PDO connection per request.
+- app/classes/ contains typed entities, Database and the two repositories. SQL reads and PHP calculations supply the pages.
+- app/templates/ holds the shared shell and tag markup. public/ contains three PHP pages and responsive vanilla CSS with Flexbox and Grid.
+- sql/ contains schema, seed, report and test scripts. Frontend/ and Database/ preserve earlier submissions.
+
+Alwaysdata deployment will require a private configuration with provider credentials, HTTPS, a restricted web root and access controls because the application has no login. Chart.js and write operations remain future work.
+
+Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md).
