@@ -5,6 +5,7 @@
     <?php if (defined('ACTION_REQUEST')): ?><base href="../"><?php endif ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> | Task Manager</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg">
     <link rel="stylesheet" href="assets/css/style.css">
     <?php
     $stylesheet = match ($page ?? '') {
