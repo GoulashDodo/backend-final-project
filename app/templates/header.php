@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> | Task Manager</title>
     <link rel="stylesheet" href="assets/css/style.css">
+    <?php
+    $stylesheet = match ($page ?? '') {
+        'categories', 'tags' => 'classifications',
+        'tasks', 'calendar', 'statistics' => $page,
+        default => null,
+    };
+    if ($stylesheet): ?>
+        <link rel="stylesheet" href="assets/css/<?= $stylesheet ?>.css">
+    <?php endif ?>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

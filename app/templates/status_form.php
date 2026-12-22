@@ -2,8 +2,9 @@
     <?php include __DIR__ . '/task_fields.php'; ?>
     <?php if (($page ?? '') === 'tasks'): ?>
         <input type="hidden" name="return" value="list">
-        <?php if ($categoryId): ?><input type="hidden" name="filter_category" value="<?= $categoryId ?>"><?php endif ?>
-        <?php if ($statusId): ?><input type="hidden" name="filter_status" value="<?= $statusId ?>"><?php endif ?>
+        <?php foreach ($filters as $key => $value): ?>
+            <input type="hidden" name="filter_<?= e($key) ?>" value="<?= e((string) $value) ?>">
+        <?php endforeach ?>
     <?php endif ?>
     <select name="status" class="s<?= $task->status->id ?>" aria-label="Status for <?= e($task->title) ?>">
         <?php foreach ($statuses as $status): ?>

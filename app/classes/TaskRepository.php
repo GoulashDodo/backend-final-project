@@ -21,19 +21,53 @@ final class TaskRepository
         return $statuses;
     }
 
-    public function listTasks(?int $category, ?int $status): array
+    public function listTasks(array $filters): array
     {
         $where = 't.archived_at IS NULL';
         $values = [];
-        if ($category !== null) {
-            $where .= ' AND t.category_id = :category';
-            $values['category'] = $category;
+        foreach (['category', 'priority', 'difficulty', 'status'] as $name) {
+            if (isset($filters[$name])) {
+                $where .= " AND t.{$name}_id = :$name";
+                $values[$name] = $filters[$name];
+            }
         }
-        if ($status !== null) {
-            $where .= ' AND t.status_id = :status';
-            $values['status'] = $status;
+        if (isset($filters['tag'])) {
+            $where .= ' AND EXISTS (SELECT 1 FROM TASK_TAG x WHERE x.task_id = t.task_id AND x.tag_id = :tag)';
+            $values['tag'] = $filters['tag'];
         }
-        return $this->load($where, $values);
+        foreach (['from' => '>=', 'to' => '<='] as $name => $operator) {
+            if (isset($filters[$name])) {
+                $where .= " AND t.due_date $operator :$name";
+                $values[$name] = $filters[$name];
+            }
+        }
+        if (isset($filters['q'])) {
+            // Match literal %, _ and !. Native prepares require distinct placeholders.
+            $pattern = '%' . strtr($filters['q'], ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+            $where .= " AND (t.task_title LIKE :title ESCAPE '!' OR t.task_desc LIKE :description ESCAPE '!')";
+            $values['title'] = $values['description'] = $pattern;
+        }
+
+        $count = $this->db->prepare("SELECT COUNT(*) FROM TASK t WHERE $where");
+        $count->execute($values);
+        $total = (int) $count->fetchColumn();
+        $size = $filters['size'] ?? 10;
+        $pages = max(1, (int) ceil($total / $size));
+        // A status change can remove the final row of a filtered page.
+        $current = min($filters['page'] ?? 1, $pages);
+
+        $columns = [
+            'title' => 't.task_title', 'created' => 't.created_at', 'due' => 't.due_date',
+            'priority' => 't.priority_id', 'difficulty' => 't.difficulty_id', 'status' => 't.status_id',
+        ];
+        $column = $columns[$filters['sort'] ?? 'created'];
+        $direction = ($filters['direction'] ?? 'desc') === 'asc' ? 'ASC' : 'DESC';
+        $nullsLast = $column === 't.due_date' ? 't.due_date IS NULL, ' : '';
+        $order = "$nullsLast$column $direction, t.task_id $direction LIMIT :size OFFSET :offset";
+        $values['size'] = $size;
+        $values['offset'] = ($current - 1) * $size;
+        $tasks = $this->load($where, $values, $order);
+        return compact('tasks', 'total', 'pages', 'current');
     }
 
     public function find(int $id): ?Task
@@ -41,7 +75,7 @@ final class TaskRepository
         return $this->load('t.task_id = :id', ['id' => $id])[$id] ?? null;
     }
 
-    private function load(string $where, array $values): array
+    private function load(string $where, array $values, string $order = 't.task_id'): array
     {
         // Aggregate children before joining so each task appears once.
         $statement = $this->db->prepare("
@@ -56,9 +90,9 @@ final class TaskRepository
                 SELECT task_id, COUNT(*) AS total, SUM(is_completed) AS done
                 FROM SUBTASK GROUP BY task_id
             ) b USING (task_id)
-            WHERE $where ORDER BY t.task_id");
+            WHERE $where ORDER BY $order");
         foreach ($values as $key => $value) {
-            $statement->bindValue(':' . $key, $value, PDO::PARAM_INT);
+            $statement->bindValue(':' . $key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
         $statement->execute();
         $tasks = [];
