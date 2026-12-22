@@ -100,6 +100,7 @@ select { display: block; margin-top: 4px; min-width: 145px; max-width: 100%; bac
 button { background: var(--accent); color: var(--base); font-weight: bold; }
 button:hover { background: #ffc075; }
 button:focus-visible { outline-color: black; outline-offset: -4px; }
+.compact button:focus-visible, button.danger:focus-visible { outline-color: var(--accent); }
 form a { padding: 8px; }
 table { border-collapse: collapse; width: 100%; text-align: left; font-size: 14px; }
 caption { text-align: left; color: var(--muted); padding: 10px 0; }
@@ -147,8 +148,8 @@ td small { display: block; }
 
 /* Task management */
 .editor { display: grid; gap: var(--gap); padding: var(--gap); max-width: 850px; grid-template-columns: minmax(0, 1fr); }
-fieldset { border: var(--line); margin: 0; padding: 14px; min-width: 0; }
-legend { color: var(--accent); padding: 0 6px; font: bold 14px var(--mono); }
+fieldset { border: 0; margin: 0; padding: 8px 0 0; min-width: 0; }
+legend { color: var(--accent); padding: 0; font: bold 14px var(--mono); }
 .editor label { display: block; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 170px),1fr)); gap: 12px; }
 input[type="text"], input[type="date"], textarea, .editor select {

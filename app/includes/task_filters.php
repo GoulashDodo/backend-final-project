@@ -8,6 +8,12 @@ const TASK_SORTS = [
 const TASK_DIRECTIONS = ['desc' => 'Descending', 'asc' => 'Ascending'];
 const TASK_SIZES = [10 => '10', 20 => '20', 50 => '50'];
 
+function boardFilters(array $input, array $choices, string $prefix = ''): array
+{
+    $keys = [$prefix . 'category', $prefix . 'priority'];
+    return taskFilters(array_intersect_key($input, array_flip($keys)), $choices, $prefix);
+}
+
 // Validate GET and the list context returned by inline POST forms identically.
 function taskFilters(array $input, array $choices, string $prefix = '', string $dateField = 'due'): array
 {

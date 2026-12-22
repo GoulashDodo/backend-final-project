@@ -1,7 +1,16 @@
 <?php
+require_once __DIR__ . '/validation.php';
+
 function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function fieldFeedback(array $errors, string $field): string
+{
+    return isset($errors[$field])
+        ? 'aria-invalid="true" aria-describedby="' . e($field) . '-error"'
+        : '';
 }
 
 function displayTime(string $date): string
@@ -44,15 +53,7 @@ function pageError(int $code, string $message): never
     exit;
 }
 
-function requestId(string $key, ?array $options = null): ?int
+function requestId(string $key): int
 {
-    $value = $_GET[$key] ?? '';
-    if ($options !== null && $value === '') {
-        return null;
-    }
-    $id = is_string($value) && preg_match('/^[1-9][0-9]{0,9}$/D', $value) ? (int) $value : 0;
-    if (!$id || $id > 2147483647 || ($options !== null && !isset($options[$id]))) {
-        pageError(400, 'Choose a valid ' . ($key === 'id' ? 'task ID' : $key) . '.');
-    }
-    return $id;
+    return positiveId($_GET[$key] ?? null) ?? pageError(400, 'Choose a valid task ID.');
 }

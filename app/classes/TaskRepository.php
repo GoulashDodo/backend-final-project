@@ -21,7 +21,7 @@ final class TaskRepository
         return $statuses;
     }
 
-    public function listTasks(array $filters): array
+    private function taskConditions(array $filters): array
     {
         $where = 't.archived_at IS NULL';
         $values = [];
@@ -48,6 +48,18 @@ final class TaskRepository
             $values['title'] = $values['description'] = $pattern;
         }
 
+        return [$where, $values];
+    }
+
+    public function boardTasks(array $filters): array
+    {
+        [$where, $values] = $this->taskConditions($filters);
+        return $this->load($where, $values, 't.due_date IS NULL, t.due_date, t.task_id', false);
+    }
+
+    public function listTasks(array $filters): array
+    {
+        [$where, $values] = $this->taskConditions($filters);
         $count = $this->db->prepare("SELECT COUNT(*) FROM TASK t WHERE $where");
         $count->execute($values);
         $total = (int) $count->fetchColumn();
@@ -75,7 +87,7 @@ final class TaskRepository
         return $this->load('t.task_id = :id', ['id' => $id])[$id] ?? null;
     }
 
-    private function load(string $where, array $values, string $order = 't.task_id'): array
+    private function load(string $where, array $values, string $order = 't.task_id', bool $withTags = true): array
     {
         // Aggregate children before joining so each task appears once.
         $statement = $this->db->prepare("
@@ -109,7 +121,7 @@ final class TaskRepository
         }
 
         // Load all matching tags in one additional query.
-        if ($tasks) {
+        if ($withTags && $tasks) {
             $marks = implode(',', array_fill(0, count($tasks), '?'));
             $tags = $this->db->prepare("SELECT x.task_id, g.* FROM TASK_TAG x
                 JOIN TAG g USING (tag_id) WHERE x.task_id IN ($marks) ORDER BY g.tag_name");

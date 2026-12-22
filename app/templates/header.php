@@ -9,6 +9,8 @@
     <?php
     $stylesheet = match ($page ?? '') {
         'categories', 'tags' => 'classifications',
+        'board' => 'tasks',
+        'dashboard' => 'statistics',
         'tasks', 'calendar', 'statistics' => $page,
         default => null,
     };
@@ -17,10 +19,14 @@
     <?php endif ?>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<?php
+// Fragment links on a failed POST must stay on the action page despite its base URL.
+$fragmentPage = defined('ACTION_REQUEST') ? 'actions/' . rawurlencode(basename($_SERVER['SCRIPT_NAME'])) : '';
+?>
+<a class="skip" href="<?= $fragmentPage ?>#main">Skip to content</a>
 <?php include __DIR__ . '/navigation.php'; ?>
 <div class="workspace">
-<main id="main">
+<main id="main" tabindex="-1">
     <header class="heading">
         <h1><?= e($title) ?></h1>
         <?= displayTime(date('Y-m-d')) ?>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../app/includes/bootstrap.php';
 require_once __DIR__ . '/../app/includes/task_filters.php';
+require_once __DIR__ . '/../app/includes/charts.php';
 
 $title = 'Statistics';
 $page = 'statistics';
@@ -71,18 +72,24 @@ include __DIR__ . '/../app/templates/header.php';
             <span><?= e(isset($choices[$key]) ? ucfirst($key) . ' · ' . $choices[$key][$value] : 'Created ' . $key . ' ' . $value) ?></span>
         <?php endforeach ?>
     </p>
-    <dl class="report-totals">
+    <div class="report-totals">
         <?php foreach ($metrics as $label => $number): ?>
-            <div><dt><?= $label ?></dt><dd><?= e($number) ?></dd></div>
+            <dl><dt><?= $label ?></dt><dd><?= e($number) ?></dd></dl>
         <?php endforeach ?>
-    </dl>
+    </div>
+    <details class="method">
+        <summary>About these statistics</summary>
+        <p>Filters use the creation date of non-archived tasks. Completion divides completed tasks by all matching tasks, including cancelled ones.</p>
+        <p>Early means completed before the due date. Average completion time runs from creation to completion.
+            Monthly counts use actual completion dates. Reopened tasks leave those counts.</p>
+        <p>Tag totals count each task once per tag. The ten most used tags are shown.</p>
+        <?php if ($summary['total']): ?>
+            <p>Matching tasks were created from <?= displayTime($summary['oldest']) ?> to <?= displayTime($summary['newest']) ?>.</p>
+        <?php endif ?>
+    </details>
     <?php if (!$summary['total']): ?>
         <p>No tasks match these filters.</p>
     <?php else: ?>
-        <p>Creation dates span <?= displayTime($summary['oldest']) ?> to <?= displayTime($summary['newest']) ?>.</p>
-    <?php endif ?>
-    <p><small>Completion includes cancelled tasks in the total. Early means before the due date.
-        Average time runs from creation to completion. Monthly counts use actual completion dates.</small></p>
     <div class="report-grid">
         <?php foreach ($report['groups'] as $group => $counts): ?>
             <section class="panel">
@@ -90,27 +97,22 @@ include __DIR__ . '/../app/templates/header.php';
                 <?php if (!$counts): ?>
                     <p>No matching data.</p>
                 <?php else: ?>
-                    <?php if ($summary['total']): ?>
-                        <div class="plot" hidden>
-                            <canvas aria-hidden="true" data-series="<?= e(json_encode([
-                                'labels' => array_map('strval', array_keys($counts)),
-                                'values' => array_map('intval', array_values($counts)),
-                            ], JSON_THROW_ON_ERROR)) ?>"></canvas>
-                        </div>
-                    <?php endif ?>
-                    <table aria-label="<?= e($group) ?> task counts">
-                        <thead><tr><th scope="col"><?= e($group) ?></th><th scope="col">Tasks</th></tr></thead>
-                        <tbody>
-                        <?php foreach ($counts as $label => $count): ?>
-                            <tr><th scope="row"><?= e($label) ?></th><td><?= (int) $count ?></td></tr>
-                        <?php endforeach ?>
-                        </tbody>
-                    </table>
+                    <?php renderChart($group, $counts, $report['colors'][$group] ?? []); ?>
+                    <details class="report-data">
+                        <summary>View data</summary>
+                        <table aria-label="<?= e($group) ?> task counts">
+                            <thead><tr><th scope="col"><?= e($group) ?></th><th scope="col">Tasks</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($counts as $label => $count): ?>
+                                <tr><th scope="row"><?= e($label) ?></th><td><?= (int) $count ?></td></tr>
+                            <?php endforeach ?>
+                            </tbody>
+                        </table>
+                    </details>
                 <?php endif ?>
             </section>
         <?php endforeach ?>
     </div>
+    <?php endif ?>
 </section>
-<script src="assets/js/chart.umd.min.js" defer></script>
-<script src="assets/js/statistics.js" defer></script>
 <?php include __DIR__ . '/../app/templates/footer.php'; ?>

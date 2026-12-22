@@ -21,13 +21,13 @@ include __DIR__ . '/header.php';
         <li>
             <div class="classification-row">
                 <strong><span class="dot" style="--dot:<?= swatch($label->color) ?>"></span> <?= e($label->name) ?></strong>
-                <a href="tasks.php?<?= $kind ?>=<?= $label->id ?>" aria-label="View non-archived tasks for <?= e($label->name) ?>">
+                <a href="tasks.php?<?= $kind ?>=<?= $label->id ?>" aria-label="<?= $total - $archived ?> non-archived tasks for <?= e($label->name) ?>">
                     <?= $total - $archived ?> non-archived
                 </a>
                 <small><?= $archived ?> archived · <?= $total ?> total</small>
             </div>
             <details <?= isset($id) && $id === $label->id ? 'open' : '' ?>>
-                <summary>Edit <?= $kind ?></summary>
+                <summary>Edit <?= $kind ?> — <?= e($label->name) ?></summary>
                 <?php include __DIR__ . '/classification_form.php'; ?>
                 <?php if ($kind === 'tag' || !$total): ?>
                     <form method="post" action="actions/classification.php">

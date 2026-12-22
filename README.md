@@ -2,13 +2,14 @@
 
 UFAZ Backend Web Programming final project. The eleven primary pages cover the dashboard, task list, creation, details, editing, categories, tags, archive, Today, calendar and statistics. Permanent deletion has a separate confirmation step.
 
-## Explore Milestones 4 and 5
+## Organize, find and report on tasks
 
 - [Categories](http://127.0.0.1:8000/categories.php) and [Tags](http://127.0.0.1:8000/tags.php) support custom names and optional colors. Expand Edit to rename or delete. Reassign every task before deleting its category, including archived tasks. Deleting a tag removes its links only.
-- [All tasks](http://127.0.0.1:8000/tasks.php) searches literal text in titles and descriptions. Combine classifications, a tag and inclusive due dates. Change sorting or select 10, 20 or 50 rows per page. Inline saves retain the applied filters.
+- [All tasks](http://127.0.0.1:8000/tasks.php) searches literal text in titles and descriptions. Open **More filters** for priority, difficulty, tag, inclusive due dates, sorting and page size. Inline saves retain the applied filters.
+- Switch between List and [Board](http://127.0.0.1:8000/board.php) to carry category and priority filters across views. The board includes every matching non-archived task. Choose Start, Complete or Reopen for a quick change, or expand Move to select another status. Expand Cancelled below the columns to see cancelled tasks.
 - [Today](http://127.0.0.1:8000/today.php) groups open deadlines and separately lists work in progress. An in-progress task may also appear in a deadline group. Today looks ahead seven days and the dashboard looks ahead fourteen.
 - [Calendar](http://127.0.0.1:8000/calendar.php) groups non-archived tasks by due date. Select + on a day to prefill the deadline. Selecting a past day moves the default planned start back to that day.
-- [Statistics](http://127.0.0.1:8000/statistics.php) filters non-archived tasks by inclusive creation dates and classification. Press Apply filters before Export CSV or printing with Ctrl+P. Each CSV row represents one matching task. The print view uses the tables and applied filters.
+- [Statistics](http://127.0.0.1:8000/statistics.php) filters non-archived tasks by inclusive creation dates and classification. Expand **View data** to read a chart's values without JavaScript. Press Apply filters before Export CSV or printing with Ctrl+P. Each CSV row represents one matching task. The print view uses the tables and applied filters.
 
 Completion divides currently completed tasks by all matching tasks, including cancelled ones. Average time uses elapsed hours from creation to completion. Early means the completion date strictly precedes the deadline. Monthly groups use actual completion timestamps. Reopening removes a task from those groups. Tag popularity counts individual associations, so its counts can sum to more than the number of tasks.
 
@@ -53,4 +54,4 @@ Chart.js 4.4.9 is bundled locally under public/assets/js/ with its [MIT license]
 
 Alwaysdata deployment will require a private configuration with provider credentials, HTTPS, a restricted web root and access controls because the application has no login.
 
-Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md).
+Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md) and [database design](docs/database_design.md).

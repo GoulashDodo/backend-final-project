@@ -7,10 +7,15 @@
     gap: var(--gap);
 }
 .report-totals { grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); margin: 18px 0; }
-.report-totals div { padding: 12px; background: var(--panel); border: var(--line); }
+.report-totals dl { display: block; margin: 0; padding: 12px; background: var(--panel); border: var(--line); }
 .report-totals dd { font: bold 21px var(--mono); padding-top: 6px; }
 .report-grid .panel { min-width: 0; }
-.plot { height: 215px; margin: 12px; position: relative; }
+.plot { margin: 12px; position: relative; }
+.chart-key { display: flex; gap: 6px 14px; flex-wrap: wrap; justify-content: center; padding: 6px 10px 14px; }
+.chart-key li { border: 0; padding: 0; gap: 4px; font-size: 14px; }
+.report summary { color: var(--accent); padding: 10px var(--gap); cursor: pointer; }
+.method { margin-bottom: 14px; }
+.method summary { padding-left: 0; }
 .report table { display: table; table-layout: fixed; }
 .report thead { display: table-header-group; position: static; clip-path: none; }
 .report tbody { display: table-row-group; }
@@ -23,9 +28,10 @@
 }
 @media print {
     :root { color-scheme: light; --ink: black; --muted: #333; --accent: black; --line: 1px solid #aaa; }
-    body, .panel, .report-totals div, table, thead { background: white; color: black; }
+    body, .panel, .report-totals dl, table, thead { background: white; color: black; }
     .workspace { margin: 0; padding: 0; }
-    .sidebar, .skip, footer, .report form, .plot { display: none; }
+    .sidebar, .skip, footer, .report form, .chart, .method, .report-data summary { display: none; }
+    .report-data::details-content { display: block; content-visibility: visible; }
     .print-scope { display: block; }
     .print-scope span { margin-left: 1em; }
     .report-grid { display: block; }

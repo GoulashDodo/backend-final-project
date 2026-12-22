@@ -12,6 +12,7 @@ final class StatisticsRepository
         return [
             'counts' => $counts,
             'total' => $total,
+            'completed' => $completed,
             'percent' => $total ? round(100 * $completed / $total, 2) : 0,
         ];
     }
@@ -33,12 +34,6 @@ final class StatisticsRepository
             $groups[$group][] = $row;
         }
         return $groups;
-    }
-
-    public function recent(): array
-    {
-        return $this->db->query('SELECT task_id, task_title, created_at FROM TASK
-            WHERE archived_at IS NULL ORDER BY created_at DESC, task_id DESC LIMIT 5')->fetchAll();
     }
 
     // Restrict the report and CSV to the same non-archived population.
@@ -78,13 +73,19 @@ final class StatisticsRepository
         $summary['percent'] = $summary['total'] ? round(100 * $summary['completed'] / $summary['total'], 2) : 0;
 
         $groups = [];
+        $colors = [];
         foreach (['status', 'priority', 'category', 'difficulty'] as $field) {
             $table = strtoupper($field);
-            $query = $this->db->prepare("SELECT c.{$field}_name, COUNT(t.task_id)
+            $color = $field === 'category' ? 'MAX(c.color)' : 'NULL';
+            $query = $this->db->prepare("SELECT c.{$field}_name AS label, COUNT(t.task_id) AS total, $color AS color
                 FROM $table c LEFT JOIN TASK t ON c.{$field}_id = t.{$field}_id AND $where
                 GROUP BY c.{$field}_id, c.{$field}_name ORDER BY c.{$field}_id");
             $query->execute($params);
-            $groups[ucfirst($field)] = $query->fetchAll(PDO::FETCH_KEY_PAIR);
+            $rows = $query->fetchAll();
+            $groups[ucfirst($field)] = array_column($rows, 'total', 'label');
+            if ($field === 'category') {
+                $colors['Category'] = array_column($rows, 'color', 'label');
+            }
         }
 
         $query = $this->db->prepare("SELECT DATE_FORMAT(t.completed_at, '%Y-%m') AS month_key, COUNT(*)
@@ -93,12 +94,14 @@ final class StatisticsRepository
         $groups['Completion month'] = $query->fetchAll(PDO::FETCH_KEY_PAIR);
 
         // Each unique task-tag pair counts once for that tag only.
-        $query = $this->db->prepare("SELECT g.tag_name, COUNT(*) AS uses_count
+        $query = $this->db->prepare("SELECT g.tag_name, COUNT(*) AS uses_count, MAX(g.color) AS color
             FROM TASK t JOIN TASK_TAG x USING (task_id) JOIN TAG g USING (tag_id)
             WHERE $where GROUP BY g.tag_id, g.tag_name ORDER BY uses_count DESC, g.tag_name LIMIT 10");
         $query->execute($params);
-        $groups['Most used tags'] = $query->fetchAll(PDO::FETCH_KEY_PAIR);
-        return compact('summary', 'groups');
+        $tags = $query->fetchAll();
+        $groups['Most used tags'] = array_column($tags, 'uses_count', 'tag_name');
+        $colors['Most used tags'] = array_column($tags, 'color', 'tag_name');
+        return compact('summary', 'groups', 'colors');
     }
 
     public function exportRows(array $filters): PDOStatement

@@ -1,4 +1,6 @@
 -- Run once after schema.sql in an empty installation.
+-- Asia/Baku currently uses UTC+04:00. This affects only the import connection.
+SET SESSION time_zone = '+04:00';
 START TRANSACTION;
 SET @day = CURDATE();
 

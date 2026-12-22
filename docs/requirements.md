@@ -1,6 +1,6 @@
 # Application requirements
 
-One person manages tasks without signing in. MySQL or MariaDB holds persistent data. Pages must support core workflows with JavaScript disabled. The proposed eleven pages exceed the approximate five to six functional pages expected for the defense.
+One person manages tasks without signing in. MySQL or MariaDB holds persistent data. The eleven primary pages support core workflows with JavaScript disabled.
 
 | Page | Observable result |
 | --- | --- |
@@ -24,7 +24,7 @@ Deletion, status updates and CSV downloads are actions. They do not count as ext
 - Use POST with session CSRF protection for changes. Reject missing tasks, unknown lookup IDs, invalid dates and blank titles. Show clear validation errors. Reloading after success must not repeat a write.
 - Save a status transition and its history entry atomically. Submitting the same status twice must not create a second transition.
 - PHP or SQL computes statistics. Charts, tables and exports must agree for the same filters. Include tasks with no tags and count each task once in overall totals.
-- Use responsive semantic HTML, visible focus, readable labels and empty states. Follow the visual and technical constraints in [AGENTS.md](../AGENTS.md).
+- Use responsive semantic HTML, visible keyboard focus, readable labels and empty states.
 
 ## Approved database rules
 
