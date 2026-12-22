@@ -1,25 +1,27 @@
 # Task Manager
 
-UFAZ Backend Web Programming final project. The eleven primary pages cover the dashboard, task list, creation, details, editing, categories, tags, archive, Today, calendar and statistics. Permanent deletion has a separate confirmation step.
+[Open Task Manager on Alwaysdata](https://mikayilguliyev.alwaysdata.net/taskmanager/)
+
+Task Manager is my final project for Web Programming II at UFAZ. You can plan tasks, track deadlines and switch between a list, a Kanban board and a calendar. The live demo is shared, so please use a test task of your own when trying out edits or deletions.
 
 ## Organize, find and report on tasks
 
-- [Categories](http://127.0.0.1:8000/categories.php) and [Tags](http://127.0.0.1:8000/tags.php) support custom names and optional colors. Expand Edit to rename or delete. Reassign every task before deleting its category, including archived tasks. Deleting a tag removes its links only.
-- [All tasks](http://127.0.0.1:8000/tasks.php) searches literal text in titles and descriptions. Open **More filters** for priority, difficulty, tag, inclusive due dates, sorting and page size. Inline saves retain the applied filters.
-- Switch between List and [Board](http://127.0.0.1:8000/board.php) to carry category and priority filters across views. The board includes every matching non-archived task. Choose Start, Complete or Reopen for a quick change, or expand Move to select another status. Expand Cancelled below the columns to see cancelled tasks.
-- [Today](http://127.0.0.1:8000/today.php) groups open deadlines and separately lists work in progress. An in-progress task may also appear in a deadline group. Today looks ahead seven days and the dashboard looks ahead fourteen.
-- [Calendar](http://127.0.0.1:8000/calendar.php) groups non-archived tasks by due date. Select + on a day to prefill the deadline. Selecting a past day moves the default planned start back to that day.
-- [Statistics](http://127.0.0.1:8000/statistics.php) filters non-archived tasks by inclusive creation dates and classification. Expand **View data** to read a chart's values without JavaScript. Press Apply filters before Export CSV or printing with Ctrl+P. Each CSV row represents one matching task. The print view uses the tables and applied filters.
+- [Categories](https://mikayilguliyev.alwaysdata.net/taskmanager/categories.php) and [Tags](https://mikayilguliyev.alwaysdata.net/taskmanager/tags.php) support custom names and optional colors. Expand Edit to rename or delete. Reassign every task before deleting its category, including archived tasks. Deleting a tag removes its links only.
+- [All tasks](https://mikayilguliyev.alwaysdata.net/taskmanager/tasks.php) searches literal text in titles and descriptions. Open **More filters** for priority, difficulty, tag, inclusive due dates, sorting and page size. Inline saves retain the applied filters.
+- Switch between List and [Board](https://mikayilguliyev.alwaysdata.net/taskmanager/board.php) to carry category and priority filters across views. The board includes every matching non-archived task. Choose Start, Complete or Reopen for a quick change, or expand Move to select another status. Expand Cancelled below the columns to see cancelled tasks.
+- [Today](https://mikayilguliyev.alwaysdata.net/taskmanager/today.php) groups open deadlines and separately lists work in progress. An in-progress task may also appear in a deadline group. Today looks ahead seven days and the dashboard looks ahead fourteen.
+- [Calendar](https://mikayilguliyev.alwaysdata.net/taskmanager/calendar.php) groups non-archived tasks by due date. Select + on a day to prefill the deadline. Selecting a past day moves the default planned start back to that day.
+- [Statistics](https://mikayilguliyev.alwaysdata.net/taskmanager/statistics.php) filters non-archived tasks by inclusive creation dates and classification. Expand **View data** to read a chart's values without JavaScript. Press Apply filters before Export CSV or printing with Ctrl+P. Each CSV row represents one matching task. The print view uses the tables and applied filters.
 
 Completion divides currently completed tasks by all matching tasks, including cancelled ones. Average time uses elapsed hours from creation to completion. Early means the completion date strictly precedes the deadline. Monthly groups use actual completion timestamps. Reopening removes a task from those groups. Tag popularity counts individual associations, so its counts can sum to more than the number of tasks.
 
 ## Try the task lifecycle
 
-1. Open [New Task](http://127.0.0.1:8000/create_task.php), enter a title and select two tags. Save the task.
+1. Open [New Task](https://mikayilguliyev.alwaysdata.net/taskmanager/create_task.php), enter a title and select two tags. Save the task.
 2. Edit the task, change one tag and add a due date. Try a deadline before the start date to see validation feedback.
 3. Add a subtask and complete it. Check that progress reaches 100% while the parent stays Pending.
 4. Use the status selector on the list or detail page, then press Save. Check history and completion time. A status filter may hide the changed task.
-5. Archive the task and restore it from [Archive](http://127.0.0.1:8000/archive.php). Use Delete task and confirm only on your temporary record.
+5. Archive the task and restore it from [Archive](https://mikayilguliyev.alwaysdata.net/taskmanager/archive.php). Use Delete task and confirm only on your temporary record.
 
 ## Run locally on Windows
 
@@ -52,6 +54,6 @@ Use public/ as the only document root. The built-in server stores sessions under
 
 Chart.js 4.4.9 is bundled locally under public/assets/js/ with its [MIT license](public/assets/js/chart.LICENSE.md). PHP supplies all data and tables. Disabling JavaScript removes only the charts.
 
-Alwaysdata deployment will require a private configuration with provider credentials, HTTPS, a restricted web root and access controls because the application has no login.
+For deployment, serve only `public/` over HTTPS and keep database credentials in `app/config/database.php`. The application has no login, so use hosting-level access controls for private data.
 
 Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md) and [database design](docs/database_design.md).
