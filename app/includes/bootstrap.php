@@ -4,6 +4,9 @@ ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Baku');
 require_once __DIR__ . '/helpers.php';
 set_exception_handler(function (Throwable $error): void {
+    if ($error instanceof OutOfBoundsException) {
+        pageError(404, 'The task or subtask could not be found.');
+    }
     error_log(sprintf('%s [%s] at %s:%d', $error::class, $error->getCode(),
         basename($error->getFile()), $error->getLine()));
     pageError(500, 'Unable to load your tasks. Please try again later.');

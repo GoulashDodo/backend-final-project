@@ -1,6 +1,14 @@
 # Task Manager
 
-UFAZ Backend Web Programming final project. Milestone 2 delivers three read-only pages for a single user. The dashboard shows non-archived totals, upcoming deadlines and recent tasks. The task list supports category and status filters. Details include tags, subtasks and status history.
+UFAZ Backend Web Programming final project. Milestone 3 adds task creation, editing, inline status changes, subtasks, archiving, restoration and confirmed permanent deletion to the dashboard and filtered task list.
+
+## Try the task lifecycle
+
+1. Open [New Task](http://127.0.0.1:8000/create_task.php), enter a title and select two tags. Save the task.
+2. Edit the task, change one tag and add a due date. Try a deadline before the start date to see validation feedback.
+3. Add a subtask and complete it. Check that progress reaches 100% while the parent stays Pending.
+4. Use the status selector on the list or detail page, then press Save. Check history and completion time. A status filter may hide the changed task.
+5. Archive the task and restore it from [Archive](http://127.0.0.1:8000/archive.php). Use Delete task and confirm only on your temporary record.
 
 ## Run locally on Windows
 
@@ -27,10 +35,10 @@ Use public/ as the only document root. The built-in server stores sessions under
 ## Architecture
 
 - app/config/ holds connection settings. app/includes/bootstrap.php starts the session and shares one PDO connection per request.
-- app/classes/ contains typed entities, Database and the two repositories. SQL reads and PHP calculations supply the pages.
-- app/templates/ holds the shared shell and tag markup. public/ contains three PHP pages and responsive vanilla CSS with Flexbox and Grid.
+- app/classes/ contains typed entities, Database and the two repositories. TaskRepository handles transactional writes, including status history and task-tag associations.
+- app/templates/ holds shared navigation, forms and page markup. public/ contains PHP pages, POST handlers in actions/ and responsive vanilla CSS with Flexbox and Grid.
 - sql/ contains schema, seed, report and test scripts. Frontend/ and Database/ preserve earlier submissions.
 
-Alwaysdata deployment will require a private configuration with provider credentials, HTTPS, a restricted web root and access controls because the application has no login. Chart.js and write operations remain future work.
+Alwaysdata deployment will require a private configuration with provider credentials, HTTPS, a restricted web root and access controls because the application has no login. Chart.js remains future work.
 
 Read the [requirements](docs/requirements.md), [coursework analysis](docs/database_analysis.md), [roadmap](docs/roadmap.md) and [course coverage](docs/course_coverage.md).

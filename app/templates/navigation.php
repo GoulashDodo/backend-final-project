@@ -9,6 +9,8 @@
             <svg width="17" height="17" aria-hidden="true"><path d="M1 3h2m3 0h10M1 8h2m3 0h10M1 13h2m3 0h10"/></svg>
             All tasks
         </a>
+        <a href="create_task.php" <?= ($page ?? '') === 'create' ? 'aria-current="page"' : '' ?>>+ New Task</a>
+        <a href="archive.php" <?= ($page ?? '') === 'archive' ? 'aria-current="page"' : '' ?>>Archive</a>
     </nav>
     <nav class="categories" aria-label="Categories">
         <strong>Categories</strong>

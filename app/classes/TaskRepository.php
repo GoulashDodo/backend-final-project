@@ -89,7 +89,7 @@ final class TaskRepository
 
     public function subtasks(int $id): array
     {
-        $query = $this->db->prepare('SELECT title, is_completed FROM SUBTASK WHERE task_id = ? ORDER BY subtask_id');
+        $query = $this->db->prepare('SELECT subtask_id, title, is_completed FROM SUBTASK WHERE task_id = ? ORDER BY subtask_id');
         $query->execute([$id]);
         return $query->fetchAll();
     }
@@ -103,5 +103,176 @@ final class TaskRepository
             WHERE h.task_id = ? ORDER BY h.changed_at, h.history_id');
         $query->execute([$id]);
         return $query->fetchAll();
+    }
+
+    public function archived(): array
+    {
+        return $this->load('t.archived_at IS NOT NULL', []);
+    }
+
+    public function choices(): array
+    {
+        return [
+            'category' => $this->db->query('SELECT category_id, category_name FROM CATEGORY ORDER BY category_name')->fetchAll(PDO::FETCH_KEY_PAIR),
+            'priority' => $this->db->query('SELECT priority_id, priority_name FROM PRIORITY ORDER BY priority_id')->fetchAll(PDO::FETCH_KEY_PAIR),
+            'status' => $this->db->query('SELECT status_id, status_name FROM STATUS ORDER BY status_id')->fetchAll(PDO::FETCH_KEY_PAIR),
+            'difficulty' => $this->db->query('SELECT difficulty_id, difficulty_name FROM DIFFICULTY ORDER BY difficulty_id')->fetchAll(PDO::FETCH_KEY_PAIR),
+            'tags' => $this->db->query('SELECT tag_id, tag_name FROM TAG ORDER BY tag_name')->fetchAll(PDO::FETCH_KEY_PAIR),
+        ];
+    }
+
+    private function transaction(callable $operation): mixed
+    {
+        $this->db->beginTransaction();
+        try {
+            $result = $operation();
+            $this->db->commit();
+            return $result;
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    private function lockStatus(int $id): int
+    {
+        $query = $this->db->prepare('SELECT status_id FROM TASK WHERE task_id = ? FOR UPDATE');
+        $query->execute([$id]);
+        $status = $query->fetchColumn();
+        if ($status === false) {
+            throw new OutOfBoundsException();
+        }
+        return (int) $status;
+    }
+
+    private function recordHistory(int $id, ?int $previous, int $next): void
+    {
+        $this->db->prepare('INSERT INTO TASK_STATUS_HISTORY (task_id, previous_status_id, new_status_id)
+            VALUES (?, ?, ?)')->execute([$id, $previous, $next]);
+    }
+
+    private function syncTags(int $id, array $tags, array $old): void
+    {
+        $remove = $this->db->prepare('DELETE FROM TASK_TAG WHERE task_id = ? AND tag_id = ?');
+        foreach (array_diff($old, $tags) as $tag) {
+            $remove->execute([$id, $tag]);
+        }
+
+        $insert = $this->db->prepare('INSERT INTO TASK_TAG (task_id, tag_id) VALUES (:task, :tag)');
+        $insert->bindValue(':task', $id, PDO::PARAM_INT);
+        // bindParam reads the current loop value each time execute runs.
+        $tagId = 0;
+        $insert->bindParam(':tag', $tagId, PDO::PARAM_INT);
+        foreach (array_diff($tags, $old) as $tagId) {
+            $insert->execute();
+        }
+    }
+
+    public function create(array $data): int
+    {
+        return $this->transaction(function () use ($data) {
+            $insert = $this->db->prepare('INSERT INTO TASK
+                (task_title, task_desc, category_id, priority_id, difficulty_id, task_begin_date,
+                 due_date, status_id, completed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, IF(?, NOW(), NULL))');
+            $insert->execute([
+                $data['title'], $data['description'], $data['category'], $data['priority'],
+                $data['difficulty'], $data['start'], $data['due'], $data['status'],
+                (int) ($data['status'] === Status::COMPLETED),
+            ]);
+            $id = (int) $this->db->lastInsertId();
+            $this->syncTags($id, $data['tags'], []);
+            $this->recordHistory($id, null, $data['status']);
+            return $id;
+        });
+    }
+
+    // Both callers hold the parent row lock until history and task agree.
+    private function transition(int $id, int $previous, int $next): void
+    {
+        if ($previous === $next) {
+            return;
+        }
+        $this->db->prepare('UPDATE TASK SET status_id = ?, completed_at = IF(?, NOW(), NULL)
+            WHERE task_id = ?')->execute([$next, (int) ($next === Status::COMPLETED), $id]);
+        $this->recordHistory($id, $previous, $next);
+    }
+
+    public function updateStatus(int $id, int $status): void
+    {
+        $this->transaction(function () use ($id, $status) {
+            $this->transition($id, $this->lockStatus($id), $status);
+        });
+    }
+
+    public function update(int $id, array $data): void
+    {
+        $this->transaction(function () use ($id, $data) {
+            $previous = $this->lockStatus($id);
+            $this->db->prepare('UPDATE TASK SET task_title = ?, task_desc = ?, category_id = ?,
+                priority_id = ?, difficulty_id = ?, task_begin_date = ?, due_date = ?, updated_at = NOW()
+                WHERE task_id = ?')->execute([
+                    $data['title'], $data['description'], $data['category'], $data['priority'],
+                    $data['difficulty'], $data['start'], $data['due'], $id,
+                ]);
+            $query = $this->db->prepare('SELECT tag_id FROM TASK_TAG WHERE task_id = ?');
+            $query->execute([$id]);
+            $this->syncTags($id, $data['tags'], $query->fetchAll(PDO::FETCH_COLUMN));
+            $this->transition($id, $previous, $data['status']);
+        });
+    }
+
+    public function setArchived(int $id, bool $archive): void
+    {
+        $this->transaction(function () use ($id, $archive) {
+            $this->lockStatus($id);
+            $this->db->prepare('UPDATE TASK SET archived_at = IF(?, COALESCE(archived_at, NOW()), NULL)
+                WHERE task_id = ?')->execute([(int) $archive, $id]);
+        });
+    }
+
+    public function delete(int $id): void
+    {
+        $query = $this->db->prepare('DELETE FROM TASK WHERE task_id = ?');
+        $query->execute([$id]);
+        if (!$query->rowCount()) {
+            throw new OutOfBoundsException();
+        }
+    }
+
+    public function changeSubtask(int $id, ?int $child, string $action, ?string $title): void
+    {
+        $this->transaction(function () use ($id, $child, $action, $title) {
+            $this->lockStatus($id);
+            if ($action === 'add') {
+                $this->db->prepare('INSERT INTO SUBTASK (task_id, title) VALUES (?, ?)')->execute([$id, $title]);
+            } else {
+                $check = $this->db->prepare('SELECT subtask_id FROM SUBTASK WHERE task_id = ? AND subtask_id = ? FOR UPDATE');
+                $check->execute([$id, $child]);
+                if (!$check->fetchColumn()) {
+                    throw new OutOfBoundsException();
+                }
+                $condition = ' WHERE task_id = ? AND subtask_id = ?';
+                switch ($action) {
+                    case 'rename':
+                        $this->db->prepare('UPDATE SUBTASK SET title = ?' . $condition)->execute([$title, $id, $child]);
+                        break;
+                    case 'complete':
+                        $this->db->prepare('UPDATE SUBTASK SET is_completed = 1,
+                            completed_at = COALESCE(completed_at, NOW())' . $condition)->execute([$id, $child]);
+                        break;
+                    case 'reopen':
+                        $this->db->prepare('UPDATE SUBTASK SET is_completed = 0, completed_at = NULL' . $condition)->execute([$id, $child]);
+                        break;
+                    case 'delete':
+                        $this->db->prepare('DELETE FROM SUBTASK' . $condition)->execute([$id, $child]);
+                        break;
+                    default:
+                        throw new InvalidArgumentException();
+                }
+            }
+            $this->db->prepare('UPDATE TASK SET updated_at = NOW() WHERE task_id = ?')->execute([$id]);
+        });
     }
 }

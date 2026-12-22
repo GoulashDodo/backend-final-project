@@ -21,14 +21,19 @@ if ($task->isArchived()) {
 }
 include __DIR__ . '/../app/templates/header.php';
 ?>
-<a href="tasks.php">&larr; Back to task list</a>
+<div class="actions">
+    <a href="tasks.php">&larr; Back to task list</a>
+    <a href="edit_task.php?id=<?= $task->id ?>">Edit task</a>
+    <?php include __DIR__ . '/../app/templates/archive_form.php'; ?>
+    <a class="danger" href="delete_task.php?id=<?= $task->id ?>">Delete task</a>
+</div>
 <article class="panel detail">
     <h2><?= e($task->title) ?></h2>
     <p><?= trim($task->description ?? '') === '' ? '<em>No description</em>' : nl2br(e($task->description)) ?></p>
     <div class="columns">
         <dl>
             <dt>Category</dt><dd><?= e($task->category->name) ?></dd>
-            <dt>Status</dt><dd class="s<?= $task->status->id ?>"><?= e($task->status->name) ?></dd>
+            <dt>Status</dt><dd><?php include __DIR__ . '/../app/templates/status_form.php'; ?></dd>
             <dt>Priority</dt><dd class="p<?= $task->priority->id ?>"><?= e($task->priority->name) ?></dd>
             <dt>Difficulty</dt><dd><?= e($task->difficulty->name) ?></dd>
             <dt>Tags</dt><dd><?php include __DIR__ . '/../app/templates/tags.php'; ?></dd>
@@ -43,15 +48,7 @@ include __DIR__ . '/../app/templates/header.php';
     </div>
 </article>
 <div class="columns">
-    <section class="panel">
-        <h2>Subtasks <?php if ($subtasks): ?><small><?= $task->getSubtaskProgress() ?>% complete</small><?php endif ?></h2>
-        <?php if (!$subtasks): ?><p><em>No subtasks</em></p><?php endif ?>
-        <ul>
-        <?php foreach ($subtasks as $child): ?>
-            <li><?= e($child['title']) ?><strong><?= $child['is_completed'] ? 'Completed' : 'Open' ?></strong></li>
-        <?php endforeach ?>
-        </ul>
-    </section>
+    <?php include __DIR__ . '/../app/templates/subtasks.php'; ?>
     <section class="panel">
         <h2>Status history</h2>
         <?php if (!$history): ?><p><em>No status changes recorded.</em></p><?php endif ?>

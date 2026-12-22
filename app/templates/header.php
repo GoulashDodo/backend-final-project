@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <?php if (defined('ACTION_REQUEST')): ?><base href="../"><?php endif ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> | Task Manager</title>
     <link rel="stylesheet" href="assets/css/style.css">

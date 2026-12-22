@@ -143,3 +143,49 @@ td small { display: block; }
     form label { flex: 1 1 120px; }
     select { min-width: 0; width: 100%; }
 }
+
+
+/* Task management */
+.editor { display: grid; gap: var(--gap); padding: var(--gap); max-width: 850px; grid-template-columns: minmax(0, 1fr); }
+fieldset { border: var(--line); margin: 0; padding: 14px; min-width: 0; }
+legend { color: var(--accent); padding: 0 6px; font: bold 14px var(--mono); }
+.editor label { display: block; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 170px),1fr)); gap: 12px; }
+input[type="text"], input[type="date"], textarea, .editor select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    background: var(--base);
+    border: var(--line);
+    color: var(--ink);
+    padding: 8px;
+    margin-top: 4px;
+    font: 15px "Segoe UI", sans-serif;
+}
+.editor fieldset > label + label, .fields { margin-top: 10px; }
+textarea { resize: vertical; }
+.options { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.editor .options > label { margin: 0; padding: 5px; cursor: pointer; color: var(--ink); }
+input { accent-color: var(--accent); }
+input:focus-visible { outline-offset: 1px; }
+.actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.panel > form.actions, #subtasks > form { margin: var(--gap); }
+.compact { margin: 0; gap: 5px; align-items: center; }
+.compact button, .compact select { font-size: 13px; min-height: 32px; padding: 5px 7px; }
+.compact select { margin: 0; min-width: 0; max-width: 100%; color: var(--tone); }
+.compact button { background: var(--raised); color: var(--accent); }
+.compact button:hover, .compact button:focus-visible { border-color: var(--accent); }
+.child { align-items: end; }
+.child label { flex: 1 1 150px; min-width: 0; }
+.child.compact { width: 100%; }
+.child.compact label { flex-basis: 100%; }
+.danger, .compact .danger { color: #ffad9e; }
+button.danger { background: #462621; border-color: #ac594b; }
+[role="status"], [role="alert"] { background: var(--raised); padding: 12px; border-left: 3px solid #8dd2a6; }
+[role="alert"] { border-color: #ff9986; }
+@media (max-width: 450px) {
+    .detail dl { grid-template-columns: minmax(0,1fr); gap: 4px; }
+    .detail dd { margin-bottom: 8px; }
+    .sidebar nav:first-of-type a { width: 50%; }
+    td:has(.compact) { grid-column: 1 / -1; }
+}

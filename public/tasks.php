@@ -39,7 +39,7 @@ include __DIR__ . '/../app/templates/header.php';
             </th>
             <td data-label="Category"><?= e($task->category->name) ?></td>
             <td data-label="Priority" class="p<?= $task->priority->id ?>"><?= e($task->priority->name) ?></td>
-            <td data-label="Status" class="s<?= $task->status->id ?>"><?= e($task->status->name) ?></td>
+            <td data-label="Status"><?php include __DIR__ . '/../app/templates/status_form.php'; ?></td>
             <td data-label="Difficulty"><?= e($task->difficulty->name) ?></td>
             <td data-label="Due date" class="<?= $task->isOverdue() ? 'late' : '' ?>">
                 <?= $task->hasDueDate() ? displayTime($task->due) : 'No deadline' ?>
